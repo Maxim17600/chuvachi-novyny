@@ -1,0 +1,448 @@
+---
+import { sanityClient } from 'sanity:client';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const posts = await sanityClient.fetch(`
+  *[_type == "post"] | order(publishedAt desc) {
+    title,
+    "slug": slug.current,
+    publishedAt,
+    "author": author->name,
+    "imageUrl": mainImage.asset->url
+  }
+`);
+const featuredPost = posts[0];
+const otherPosts = posts.slice(1);
+---
+
+<BaseLayout title="Чувачі Новини — Головне агентство абсурду">
+  <div class="home-intro">
+    <p class="section-kicker"><span class="live-dot"></span> Ефір триває · Новини без фільтрів реальності</p>
+    <span class="issue-stamp">ВИПУСК № 404</span>
+  </div>
+
+  {featuredPost && (
+    <article class="featured-story">
+      <a class="featured-image" href={`/news/${featuredPost.slug}`} aria-label={`Читати: ${featuredPost.title}`}>
+        {featuredPost.imageUrl ? (
+          <img src={featuredPost.imageUrl} alt={featuredPost.title} fetchpriority="high" />
+        ) : (
+          <span class="image-placeholder">Зображення дня<br />втекло з редакції</span>
+        )}
+        <span class="image-label">ФОТОФАКТ</span>
+      </a>
+      <div class="featured-copy">
+        <span class="story-badge">СЕНСАЦІЯ</span>
+        <p class="story-overline">Головна новина дня (за версією редакції)</p>
+        <h1>{featuredPost.title}</h1>
+        <p class="story-meta">
+          <span>{featuredPost.author || 'Редакція'}</span>
+          <span>{featuredPost.publishedAt ? new Date(featuredPost.publishedAt).toLocaleDateString('uk-UA') : 'Сьогодні'}</span>
+        </p>
+        <a class="story-button" href={`/news/${featuredPost.slug}`}>Читати крінж <span aria-hidden="true">→</span></a>
+      </div>
+    </article>
+  )}
+
+  <section class="news-section" aria-labelledby="latest-heading">
+    <div class="section-heading">
+      <div>
+        <p class="section-kicker">Свіже з нашої стрічки</p>
+        <h2 id="latest-heading">ЩО ТУТ У НАС?</h2>
+      </div>
+      <span class="section-aside">Факти? Не обіцяємо.</span>
+    </div>
+
+    {otherPosts.length > 0 ? (
+      <div class="news-grid">
+        {otherPosts.map((post, index) => (
+          <article class="news-card">
+            <a class="card-image" href={`/news/${post.slug}`} aria-label={`Читати: ${post.title}`}>
+              {post.imageUrl ? (
+                <img src={post.imageUrl} alt={post.title} loading="lazy" />
+              ) : (
+                <span class="image-placeholder">Мемний<br />матеріал</span>
+              )}
+              <span class="card-number">№{String(index + 2).padStart(2, '0')}</span>
+            </a>
+            <div class="card-content">
+              <p class="card-meta">
+                <span>{post.author || 'Редакція'}</span>
+                <span>{post.publishedAt ? new Date(post.publishedAt).toLocaleDateString('uk-UA') : 'Сьогодні'}</span>
+              </p>
+              <h3><a href={`/news/${post.slug}`}>{post.title}</a></h3>
+              <a class="card-button" href={`/news/${post.slug}`}>Читати крінж <span aria-hidden="true">→</span></a>
+            </div>
+          </article>
+        ))}
+      </div>
+    ) : (
+      <p class="empty-state">Поки тихо. Редакція вже шукає, що пішло не так.</p>
+    )}
+  </section>
+</BaseLayout>
+
+<style>
+  .home-intro {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+
+  .section-kicker {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    font-size: 0.8rem;
+    font-weight: 900;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .live-dot {
+    width: 11px;
+    height: 11px;
+    border: 2px solid #111;
+    border-radius: 50%;
+    background: #ff3b30;
+    box-shadow: 2px 2px 0 #111;
+  }
+
+  .issue-stamp {
+    padding: 7px 10px;
+    border: 2px dashed #111;
+    background: #b8ff01;
+    font-size: 0.72rem;
+    font-weight: 1000;
+    transform: rotate(2deg);
+  }
+
+  .featured-story {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(300px, 0.85fr);
+    overflow: hidden;
+    border: 3px solid #111;
+    background: #fff;
+    box-shadow: 8px 8px 0 #111;
+  }
+
+  .featured-image,
+  .card-image {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    border-right: 3px solid #111;
+    background: #b8ff01;
+    color: #111;
+  }
+
+  .featured-image {
+    min-height: 390px;
+  }
+
+  .featured-image img,
+  .card-image img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 180ms ease;
+  }
+
+  .featured-image:hover img,
+  .card-image:hover img {
+    transform: scale(1.035);
+  }
+
+  .image-placeholder {
+    display: grid;
+    width: 100%;
+    height: 100%;
+    min-height: inherit;
+    place-content: center;
+    padding: 24px;
+    background-image: repeating-linear-gradient(-45deg, transparent 0 12px, rgba(17, 17, 17, 0.08) 12px 14px);
+    font-size: clamp(1.2rem, 3vw, 2rem);
+    font-weight: 1000;
+    text-align: center;
+    text-transform: uppercase;
+  }
+
+  .featured-image .image-label {
+    position: absolute;
+    right: 14px;
+    bottom: 14px;
+    padding: 8px 10px;
+    border: 3px solid #111;
+    background: #ffe600;
+    box-shadow: 3px 3px 0 #111;
+    font-size: 0.72rem;
+    font-weight: 1000;
+    transform: rotate(-3deg);
+  }
+
+  .featured-copy {
+    display: flex;
+    align-items: start;
+    flex-direction: column;
+    padding: clamp(24px, 4vw, 44px);
+  }
+
+  .story-badge {
+    padding: 8px 12px;
+    border: 3px solid #111;
+    background: #ff3b30;
+    box-shadow: 3px 3px 0 #111;
+    font-size: 0.78rem;
+    font-weight: 1000;
+    letter-spacing: 0.04em;
+    transform: rotate(-2deg);
+  }
+
+  .story-overline {
+    margin: 25px 0 10px;
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-transform: uppercase;
+  }
+
+  .featured-copy h1 {
+    margin: 0;
+    font-size: clamp(2rem, 4vw, 3.5rem);
+    font-weight: 1000;
+    letter-spacing: -0.055em;
+    line-height: 0.98;
+    overflow-wrap: anywhere;
+  }
+
+  .story-meta,
+  .card-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin: 22px 0;
+  }
+
+  .story-meta span,
+  .card-meta span {
+    padding: 5px 8px;
+    border: 2px solid #111;
+    background: #f4f4f0;
+    font-size: 0.69rem;
+    font-weight: 800;
+  }
+
+  .story-button,
+  .card-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 12px 16px;
+    border: 3px solid #111;
+    background: #ffe600;
+    box-shadow: 4px 4px 0 #111;
+    color: #111;
+    font-size: 0.9rem;
+    font-weight: 1000;
+    text-decoration: none;
+    transition: transform 120ms ease, box-shadow 120ms ease;
+  }
+
+  .story-button {
+    margin-top: auto;
+  }
+
+  .story-button:hover,
+  .card-button:hover {
+    box-shadow: 2px 2px 0 #111;
+    transform: translate(2px, 2px);
+  }
+
+  .story-button span,
+  .card-button span {
+    font-size: 1.2rem;
+    line-height: 1;
+  }
+
+  .news-section {
+    margin-top: 62px;
+  }
+
+  .section-heading {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 22px;
+    padding-bottom: 12px;
+    border-bottom: 3px solid #111;
+  }
+
+  .section-heading .section-kicker {
+    margin-bottom: 5px;
+  }
+
+  .section-heading h2 {
+    margin: 0;
+    font-size: clamp(1.8rem, 4vw, 2.8rem);
+    font-weight: 1000;
+    letter-spacing: -0.06em;
+    line-height: 1;
+  }
+
+  .section-aside {
+    padding: 7px 10px;
+    border: 2px solid #111;
+    background: #b8ff01;
+    font-size: 0.75rem;
+    font-weight: 900;
+    transform: rotate(2deg);
+  }
+
+  .news-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+  }
+
+  .news-card {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    border: 3px solid #111;
+    background: #fff;
+    box-shadow: 6px 6px 0 #111;
+    transition: transform 150ms ease, box-shadow 150ms ease;
+  }
+
+  .news-card:hover {
+    box-shadow: 10px 10px 0 #111;
+    transform: translate(-4px, -4px);
+  }
+
+  .card-image {
+    height: auto;
+    aspect-ratio: 16 / 10;
+    border-right: 0;
+    border-bottom: 3px solid #111;
+  }
+
+  .card-number {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    padding: 5px 8px;
+    border: 2px solid #111;
+    background: #ffe600;
+    font-size: 0.68rem;
+    font-weight: 1000;
+  }
+
+  .card-content {
+    display: flex;
+    flex: 1;
+    align-items: start;
+    flex-direction: column;
+    padding: 17px;
+  }
+
+  .card-meta {
+    margin: 0 0 13px;
+  }
+
+  .card-meta span {
+    font-size: 0.64rem;
+  }
+
+  .card-content h3 {
+    margin: 0 0 22px;
+    font-size: 1.35rem;
+    font-weight: 1000;
+    letter-spacing: -0.04em;
+    line-height: 1.08;
+    overflow-wrap: anywhere;
+  }
+
+  .card-content h3 a {
+    text-decoration-thickness: 2px;
+    text-underline-offset: 3px;
+  }
+
+  .card-button {
+    width: 100%;
+    margin-top: auto;
+    padding: 10px 12px;
+    font-size: 0.82rem;
+  }
+
+  .empty-state {
+    padding: 28px;
+    border: 3px dashed #111;
+    background: #fff;
+    font-size: 1.1rem;
+    font-weight: 800;
+    text-align: center;
+  }
+
+  @media (max-width: 900px) {
+    .featured-story {
+      grid-template-columns: minmax(0, 1fr) minmax(260px, 0.8fr);
+    }
+
+    .featured-image {
+      min-height: 340px;
+    }
+
+    .news-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 640px) {
+    .home-intro {
+      align-items: start;
+      flex-direction: column;
+    }
+
+    .featured-story {
+      grid-template-columns: 1fr;
+    }
+
+    .featured-image {
+      min-height: 0;
+      aspect-ratio: 4 / 3;
+      border-right: 0;
+      border-bottom: 3px solid #111;
+    }
+
+    .featured-copy {
+      padding: 24px 20px;
+    }
+
+    .story-overline {
+      margin-top: 22px;
+    }
+
+    .story-meta {
+      margin: 18px 0 24px;
+    }
+
+    .news-section {
+      margin-top: 48px;
+    }
+
+    .section-heading {
+      align-items: start;
+      flex-direction: column;
+    }
+
+    .news-grid {
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+  }
+</style>

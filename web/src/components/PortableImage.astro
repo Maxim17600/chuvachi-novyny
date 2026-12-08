@@ -1,0 +1,12 @@
+---
+import { sanityClient } from 'sanity:client';
+import imageUrlBuilder from '@sanity/image-url';
+
+const builder = imageUrlBuilder(sanityClient);
+const { node } = Astro.props;
+const url = builder.image(node).width(700).url();
+---
+
+<figure class="portable-image-frame">
+  <img class="portable-image" src={url} alt={node.alt || 'Мем'} loading="lazy" />
+</figure>

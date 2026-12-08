@@ -1,0 +1,210 @@
+---
+import { sanityClient } from 'sanity:client';
+import { PortableText } from 'astro-portabletext';
+import PortableImage from '../../components/PortableImage.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+export async function getStaticPaths() {
+  const posts = await sanityClient.fetch(`
+    *[_type == "post"] {
+      title,
+      "slug": slug.current,
+      publishedAt,
+      body,
+      "author": author->name,
+      "imageUrl": mainImage.asset->url
+    }
+  `);
+
+  return posts.map((post) => ({
+    params: { slug: post.slug },
+    props: { post },
+  }));
+}
+
+const { post } = Astro.props;
+---
+
+<BaseLayout title={`${post.title} — Чувачі Новини`}>
+  <article class="article-page">
+    <a class="back-link" href="/"><span aria-hidden="true">←</span> Назад до новин</a>
+    <header class="article-header">
+      <p class="article-kicker"><span>Розслідування редакції</span><span class="kicker-star" aria-hidden="true">✳</span></p>
+      <h1>{post.title}</h1>
+      <div class="article-meta">
+        <span>Автор: <strong>{post.author || 'Редакція'}</strong></span>
+        <span>Дата: <strong>{post.publishedAt ? new Date(post.publishedAt).toLocaleString('uk-UA') : 'Сьогодні'}</strong></span>
+      </div>
+    </header>
+    {post.imageUrl && <img class="article-hero" src={post.imageUrl} alt={post.title} />}
+    <div class="article-prose">
+      <PortableText value={post.body} components={{ type: { image: PortableImage } }} />
+    </div>
+    <a class="back-link back-link-bottom" href="/"><span aria-hidden="true">←</span> Назад до новин</a>
+  </article>
+</BaseLayout>
+
+<style>
+  .article-page {
+    width: min(100%, 780px);
+    margin-inline: auto;
+  }
+
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    border: 3px solid #111;
+    background: #b8ff01;
+    box-shadow: 4px 4px 0 #111;
+    font-size: 0.85rem;
+    font-weight: 1000;
+    text-decoration: none;
+    transition: transform 120ms ease, box-shadow 120ms ease;
+  }
+
+  .back-link:hover {
+    box-shadow: 2px 2px 0 #111;
+    transform: translate(2px, 2px);
+  }
+
+  .back-link span {
+    font-size: 1.2rem;
+  }
+
+  .article-header {
+    margin-top: 40px;
+    padding: clamp(22px, 5vw, 42px);
+    border: 3px solid #111;
+    background: #fff;
+    box-shadow: 8px 8px 0 #111;
+  }
+
+  .article-kicker {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 0 0 19px;
+    font-size: 0.75rem;
+    font-weight: 1000;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+  }
+
+  .article-kicker span:first-child {
+    padding: 7px 9px;
+    border: 2px solid #111;
+    background: #ffe600;
+  }
+
+  .kicker-star {
+    color: #ff3b30;
+    font-size: 1.8rem;
+  }
+
+  .article-header h1 {
+    margin: 0;
+    font-size: clamp(2.15rem, 6vw, 4.25rem);
+    font-weight: 1000;
+    letter-spacing: -0.065em;
+    line-height: 0.98;
+    overflow-wrap: anywhere;
+  }
+
+  .article-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+    margin-top: 26px;
+  }
+
+  .article-meta span {
+    padding: 8px 10px;
+    border: 2px solid #111;
+    background: #f4f4f0;
+    font-size: 0.75rem;
+  }
+
+  .article-hero {
+    display: block;
+    width: 100%;
+    max-height: 520px;
+    margin: 34px 0;
+    border: 3px solid #111;
+    background: #b8ff01;
+    box-shadow: 8px 8px 0 #111;
+    object-fit: cover;
+  }
+
+  .article-prose {
+    margin-top: 34px;
+    padding: clamp(20px, 5vw, 42px);
+    border: 3px solid #111;
+    background: #fff;
+    box-shadow: 8px 8px 0 #111;
+    font-size: clamp(1.05rem, 2vw, 1.18rem);
+    line-height: 1.75;
+    overflow-wrap: anywhere;
+  }
+
+  .article-prose :global(> :first-child) {
+    margin-top: 0;
+  }
+
+  .article-prose :global(> :last-child) {
+    margin-bottom: 0;
+  }
+
+  .article-prose :global(h2),
+  .article-prose :global(h3) {
+    margin-block: 1.7em 0.55em;
+    font-weight: 1000;
+    letter-spacing: -0.045em;
+    line-height: 1.08;
+  }
+
+  .article-prose :global(h2) {
+    font-size: 1.8em;
+  }
+
+  .article-prose :global(h3) {
+    font-size: 1.4em;
+  }
+
+  .article-prose :global(a) {
+    font-weight: 800;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 3px;
+  }
+
+  .article-prose :global(ul),
+  .article-prose :global(ol) {
+    padding-left: 1.4em;
+  }
+
+  .article-prose :global(li)::marker {
+    color: #ff3b30;
+    font-weight: 1000;
+  }
+
+  .back-link-bottom {
+    margin-top: 36px;
+  }
+
+  @media (max-width: 640px) {
+    .article-header {
+      margin-top: 30px;
+    }
+
+    .article-meta {
+      flex-direction: column;
+      align-items: start;
+    }
+
+    .article-hero {
+      margin-block: 28px;
+    }
+  }
+</style>

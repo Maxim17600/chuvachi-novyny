@@ -1,0 +1,345 @@
+---
+const { title, description = 'Сатиричні новини з реальності, яка давно вийшла з-під контролю.' } = Astro.props;
+const tickerItems = [
+  'Експерти знову підтвердили: понеділок — підозрілий',
+  'Мівіна подорожчала швидше за здоровий глузд',
+  'У коментарях помітили ознаки життя',
+  'Чиновник пообіцяв розібратися після обіду',
+];
+---
+
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#f4f4f0" />
+    <title>{title}</title>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="masthead site-container">
+        <a class="brand" href="/" aria-label="Чувачі Новини — на головну">
+          <span class="brand-kicker">Незалежне агентство абсурду</span>
+          <span class="brand-name">
+            <span>ЧУВАЧІ</span>
+            <span class="brand-name-accent">НОВИНИ</span>
+          </span>
+        </a>
+        <p class="brand-tagline">Серйозно про несерьйозне.<br />І навпаки, коли треба.</p>
+      </div>
+      <div class="ticker">
+        <span class="ticker-label">ТЕРМІНОВО <span>/ BREAKING</span></span>
+        <span class="sr-only">Останні новини редакції:</span>
+        <div class="ticker-window" aria-hidden="true">
+          <div class="ticker-track">
+            {tickerItems.map((item) => <span class="ticker-item">{item}</span>)}
+            {tickerItems.map((item) => <span class="ticker-item">{item}</span>)}
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="site-container page-content">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="site-container footer-inner">
+        <strong>ЧУВАЧІ НОВИНИ</strong>
+        <span>Сатира, меми й новини, які майже не відрізняються від справжніх.</span>
+        <span>© 2026</span>
+      </div>
+    </footer>
+  </body>
+</html>
+
+<style is:global>
+  :root {
+    font-family: Arial, Helvetica, sans-serif;
+    color: #111;
+    background: #f4f4f0;
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+    --ink: #111;
+    --paper: #f4f4f0;
+    --yellow: #ffe600;
+    --lime: #b8ff01;
+    --red: #ff3b30;
+    --line: 3px solid var(--ink);
+    --shadow: 6px 6px 0 var(--ink);
+  }
+
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    min-width: 320px;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    min-height: 100vh;
+    margin: 0;
+    background-color: var(--paper);
+    background-image:
+      linear-gradient(rgba(17, 17, 17, 0.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(17, 17, 17, 0.035) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+
+  a {
+    color: inherit;
+  }
+
+  a:focus-visible {
+    outline: 3px dashed var(--red);
+    outline-offset: 4px;
+  }
+
+  .site-container {
+    width: min(1180px, calc(100% - 40px));
+    margin-inline: auto;
+  }
+
+  .masthead {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: 24px;
+    padding-block: 28px 24px;
+  }
+
+  .brand {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: start;
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .brand-kicker {
+    margin-bottom: 5px;
+    font-size: 0.72rem;
+    font-weight: 900;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .brand-name {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 7px;
+    font-size: clamp(2.5rem, 7vw, 5.7rem);
+    font-weight: 1000;
+    letter-spacing: -0.085em;
+    line-height: 0.86;
+  }
+
+  .brand-name-accent {
+    padding: 0.12em 0.16em 0.18em;
+    border: var(--line);
+    background: var(--yellow);
+    box-shadow: 4px 4px 0 var(--ink);
+    transform: rotate(-2deg);
+  }
+
+  .brand-tagline {
+    margin: 0 0 5px;
+    padding: 10px 12px;
+    border: var(--line);
+    background: var(--lime);
+    box-shadow: 4px 4px 0 var(--ink);
+    font-size: 0.9rem;
+    font-weight: 800;
+    line-height: 1.4;
+    transform: rotate(1deg);
+  }
+
+  .ticker {
+    display: flex;
+    min-height: 48px;
+    overflow: hidden;
+    border-block: var(--line);
+    background: var(--ink);
+    color: #fff;
+  }
+
+  .ticker-label {
+    z-index: 1;
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 6px;
+    padding: 0 16px;
+    background: var(--red);
+    color: var(--ink);
+    font-size: 0.83rem;
+    font-weight: 1000;
+    letter-spacing: 0.04em;
+  }
+
+  .ticker-label span {
+    font-weight: 700;
+  }
+
+  .ticker-window {
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+  }
+
+  .ticker-track {
+    display: flex;
+    width: max-content;
+    animation: ticker-scroll 34s linear infinite;
+  }
+
+  .ticker-item {
+    flex: 0 0 auto;
+    padding-inline: 20px;
+    font-size: 0.9rem;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+
+  .ticker-item::after {
+    margin-left: 40px;
+    color: var(--yellow);
+    content: '✳';
+  }
+
+  .page-content {
+    min-height: 60vh;
+    padding-block: 36px 64px;
+  }
+
+  .site-footer {
+    border-top: var(--line);
+    background: var(--yellow);
+  }
+
+  .footer-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 24px;
+    padding-block: 20px;
+    font-size: 0.82rem;
+  }
+
+  .footer-inner strong {
+    font-size: 0.95rem;
+    font-weight: 1000;
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    clip-path: inset(50%);
+  }
+
+  .portable-image-frame {
+    margin: 28px 0;
+    padding: 8px;
+    border: var(--line);
+    background: var(--lime);
+    box-shadow: var(--shadow);
+  }
+
+  .portable-image {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 2px solid var(--ink);
+  }
+
+  .article-prose blockquote {
+    margin: 28px 0;
+    padding: 18px 22px;
+    border: var(--line);
+    border-left-width: 12px;
+    background: var(--yellow);
+    box-shadow: 5px 5px 0 var(--ink);
+    font-size: 1.15em;
+    font-weight: 800;
+  }
+
+  .article-prose blockquote p {
+    margin: 0;
+  }
+
+  @keyframes ticker-scroll {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  @media (max-width: 640px) {
+    .site-container {
+      width: min(100% - 28px, 1180px);
+    }
+
+    .masthead {
+      align-items: start;
+      flex-direction: column;
+      gap: 18px;
+      padding-block: 22px;
+    }
+
+    .brand-name {
+      font-size: clamp(2.55rem, 13vw, 4.2rem);
+    }
+
+    .brand-tagline {
+      align-self: end;
+    }
+
+    .ticker-label {
+      padding-inline: 10px;
+      font-size: 0.72rem;
+    }
+
+    .ticker-item {
+      padding-inline: 14px;
+      font-size: 0.82rem;
+    }
+
+    .ticker-item::after {
+      margin-left: 28px;
+    }
+
+    .page-content {
+      padding-block: 26px 46px;
+    }
+
+    .footer-inner {
+      align-items: start;
+      flex-direction: column;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+</style>
