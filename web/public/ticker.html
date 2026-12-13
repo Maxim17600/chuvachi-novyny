@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <title>Чувачі Новини — OBS Ticker</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@700;800;900&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    body, html {
+      margin: 0; padding: 0;
+      background: transparent !important;
+      overflow: hidden;
+      font-family: 'Inter', sans-serif;
+    }
+    .chuvachi-bar {
+      position: fixed;
+      bottom: 14px; left: 16px; right: 16px;
+      height: 44px;
+      display: flex; align-items: stretch;
+      background: #161616;
+      border: 2.5px solid #111111;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.8);
+    }
+    .brand-box {
+      background: #f2f2ee;
+      padding: 0 12px;
+      display: flex; align-items: center; gap: 5px;
+      border-right: 2.5px solid #111111;
+      white-space: nowrap; z-index: 2;
+    }
+    .logo-main { font-size: 16px; font-weight: 900; color: #111111; letter-spacing: -0.4px; }
+    .logo-yellow {
+      background: #ffe600; color: #111111;
+      font-size: 15px; font-weight: 900;
+      padding: 2px 6px;
+      border: 2px solid #111111;
+      box-shadow: 1.5px 1.5px 0px #111111;
+      transform: rotate(-1.5deg);
+    }
+    .status-box {
+      background: #ff2e2e;
+      padding: 0 12px;
+      display: flex; align-items: center; gap: 4px;
+      font-size: 12px; font-weight: 900;
+      border-right: 2.5px solid #111111;
+      white-space: nowrap; z-index: 2;
+    }
+    .status-main { color: #111111; }
+    .status-slash { color: #111111; opacity: 0.6; }
+    .status-sub { color: #ffffff; }
+    .ticker-track {
+      flex: 1; overflow: hidden;
+      display: flex; align-items: center;
+      background: #161616;
+    }
+    .ticker-content {
+      display: inline-block; white-space: nowrap;
+      font-size: 15px; font-weight: 700; color: #ffffff;
+      padding-left: 100%;
+      animation: tickerScroll 35s linear infinite;
+    }
+    .news-item { display: inline-block; }
+    .news-star { color: #ffe600; margin: 0 22px; font-weight: 900; }
+    @keyframes tickerScroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-100%); }
+    }
+  </style>
+</head>
+<body>
+  <div class="chuvachi-bar">
+    <div class="brand-box">
+      <span class="logo-main">ЧУВАЧІ</span>
+      <span class="logo-yellow">НОВИНИ</span>
+    </div>
+    <div class="status-box">
+      <span class="status-main">ТЕРМІНОВО</span>
+      <span class="status-slash">/</span>
+      <span class="status-sub">BREAKING</span>
+    </div>
+    <div class="ticker-track">
+      <div class="ticker-content" id="news-ticker"></div>
+    </div>
+  </div>
+
+  <script>
+    const newsTicker = document.getElementById('news-ticker');
+    const SANITY_URL = 'https://xx22i4td.api.sanity.io/v2021-10-21/data/query/production?query=' +
+      encodeURIComponent('*[defined(title) && !(_id in path("drafts.**")) && !(_type in ["system.group", "system.retention", "sanity.imageAsset", "sanity.fileAsset"])] | order(_createdAt desc)[0...15].title');
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    function renderTitles(titles) {
+      newsTicker.style.animation = 'none';
+      newsTicker.offsetHeight;
+      newsTicker.innerHTML = titles.map(t => `<span class="news-item">${escapeHtml(t)}<span class="news-star">*</span></span>`).join('');
+      newsTicker.style.animation = `tickerScroll ${Math.max(25, titles.length * 6)}s linear infinite`;
+    }
+
+    async function loadHeadlines() {
+      try {
+        const res = await fetch(SANITY_URL);
+        const data = await res.json();
+        if (data.result && data.result.length > 0) {
+          renderTitles(data.result);
+        }
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    loadHeadlines();
+    setInterval(loadHeadlines, 5 * 60 * 1000);
+  </script>
+</body>
+</html>
